@@ -52,7 +52,7 @@ async function searchMeal() {
     }
 
     try {
-        resultHeading.textContent = `Search result for "${meals}"`;
+        resultHeading.textContent = `Searching for "${meals}"...`;
         mealsContainer.innerHTML = "";
         errorContainer.classList.add("hidden")
 
