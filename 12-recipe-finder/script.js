@@ -33,7 +33,7 @@ function displayMeals(meals) {
                 <img src="${meal.strMealThumb}" alt="${meal.strMeal}">
                 <div class="meal-info">
                     <h3 class="meal-title">${meal.strMeal}</h3>
-                    <div class="meal-category">${meal.strCategory}</div>
+                    ${meal.strCategory ? `<div class="meal-category">${meal.strCategory}</div>` : ""}
                 </div>
             </div>
             `
