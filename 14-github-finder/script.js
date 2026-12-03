@@ -11,12 +11,16 @@ const joinedDate = document.getElementById("joined-date");
 const profileLink = document.getElementById("profile-link");
 const followers = document.getElementById("followers");
 const followong = document.getElementById("following");
+const errorContainer = document.getElementById("error-container");
+const repos = document.getElementById("repos");
+const blogContainer = document.getElementById("blog-container");
+const blog = document.getElementById("blog");
+const twitter = document.getElementById("twitter");
 
-const BASE_URL = "https://api.github.com/users/"
+const BASE_URL = "https://api.github.com/users/";
 
 searchInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter")
-        fetchProfile();
+  if (e.key === "Enter") fetchProfile();
 });
 
 searcBtn.addEventListener("click", fetchProfile);
@@ -29,39 +33,127 @@ function formatDate(dateString) {
   });
 }
 
+function showError() {
+  errorContainer.classList.remove("hidden");
+  profileContainer.classList.add("hidden");
+}
+
 function displayProfile(user) {
-    profileContainer.classList.remove("hidden")
-    profileName.textContent = user.name || user.login;      
-    username.textContent = `@${user.login}`;     
-    userLocation.textContent = user.location || "Not specified";
-    joinedDate.textContent = formatDate(user.created_at);
+  profileContainer.classList.remove("hidden");
+  profileName.textContent = user.name || user.login;
+  username.textContent = `@${user.login}`;
+  userLocation.textContent = user.location || "Not specified";
+  joinedDate.textContent = formatDate(user.created_at);
 
-    avatar.setAttribute("src", user.avatar_url)
-    profileLink.setAttribute("href", user.html_url);
+  avatar.setAttribute("src", user.avatar_url);
+  profileLink.setAttribute("href", user.html_url);
 
-    followers.textContent = user.followers;
-    followong.textContent = user.following;
+  followers.textContent = user.followers;
+  followong.textContent = user.following;
+  repos.textContent = user.public_repos;
+  company = user.company || "Not specified";
+
+  if (user.blog) {
+    blog.textContent = user.blog;
+    blog.href = user.blog.startsWith("http")
+      ? user.blog
+      : `https://${user.blog}`;
+  } else {
+    blog.textContent = "No website";
+    blog.href = "#";
+  }
+
+  if (user.twitter_username) {
+    twitterElement.textContent = `@${user.twitter_username}`;
+    twitterElement.href = `https://twitter.com/${user.twitter_username}`;
+  } else {
+    twitterElement.textContent = "No Twitter";
+    twitterElement.href = "#";
+  }
+
+  blogContainer.style.display = "flex";
+  twitterContainer.style.display = "flex";
+}
+
+function displayRepos(repos) {
+  if (repos.length === 0) {
+    reposContainer.innerHTML =
+      '<div class="no-repos">No repositories found</div>';
+    return;
+  }
+
+  reposContainer.innerHTML = "";
+
+  repos.forEach((repo) => {
+    const repoCard = document.createElement("div");
+    repoCard.className = "repo-card";
+
+    const updatedAt = formatDate(repo.updated_at);
+
+    repoCard.innerHTML = `
+      <a href="${repo.html_url}" target="_blank" class="repo-name">
+        <i class="fas fa-code-branch"></i> ${repo.name}
+      </a>
+      <p class="repo-description">${repo.description || "No description available"}</p>
+      <div class="repo-meta">
+        ${
+          repo.language
+            ? `
+          <div class="repo-meta-item">
+            <i class="fas fa-circle"></i> ${repo.language}
+          </div>
+        `
+            : ""
+        }
+        <div class="repo-meta-item">
+          <i class="fas fa-star"></i> ${repo.stargazers_count}
+        </div>
+        <div class="repo-meta-item">
+          <i class="fas fa-code-fork"></i> ${repo.forks_count}
+        </div>
+        <div class="repo-meta-item">
+          <i class="fas fa-history"></i> ${updatedAt}
+        </div>
+      </div>
+    `;
+
+    reposContainer.appendChild(repoCard);
+  });
+}
+
+async function fetchRepos(repos_url) {
+  reposContainer.innerHTML =
+    '<div class="loading-repos">Loading repositories...</div>';
+
+  try {
+    const response = await fetch(`${reposUrl}?per_page=6`);
+    const repos = await response.json();
+    displayRepos(repos);
+  } catch (error) {
+    reposContainer.innerHTML = `<div class="no-repos">${error.message}</div>`;
+  }
 }
 
 async function fetchProfile() {
-    const user = searchInput.value.trim();
+  const user = searchInput.value.trim();
 
-    if (!user)
-        return;
+  if (!user) return alert("Please enter a username");
 
-    const response = await fetch(`${BASE_URL}${user}`);
-    const data = await response.json();
+  const response = await fetch(`${BASE_URL}${user}`);
+  const data = await response.json();
 
-    if (!data)
-        return;
+  if (!data) {
+    showError();
+    return;
+  }
 
-    try {
-        console.log(data);
+  try {
+    console.log(data);
 
-       displayProfile(data);
-
-    } catch (error) {
-        console.error(error);
-    }
+    displayProfile(data);
+    fetchRepos(data.repos_url);
+  } catch (error) {
+    console.error(error);
+    showError();
+  }
 }
-

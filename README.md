@@ -5,17 +5,17 @@
 While building these projects, I practiced and strengthened the following concepts:
 
 - Asynchronous JavaScript (handling promises and async operations)
-- Array of objects (data structuring and manipulation)  - DOM API (manipulating and interacting with web pages)
+- Array of objects (data structuring and manipulation) - DOM API (manipulating and interacting with web pages)
 - Events (event handling and delegation)
 - Font Awesome (icon integration)
 - navigator.clipboard.writeText() (clipboard / copy-to-clipboard functionality)
 - HTML5 Drag and Drop API (dragstart, dragover, drop events)
 - dataTransfer API (passing data between draggable elements and drop zones)
-- DOM manipulation using `appendChild()` and `createTextNode()`  
-- Internationalization API (`Intl.NumberFormat`) for currency formatting  
-- CSS Grid Layout (responsive layout design)  
-- CSS Keyframe Animations (creating smooth animations)  
-- CSS Vendor Prefixing / WebKit Compatibility (`-webkit-` properties for cross-browser support)  
+- DOM manipulation using `appendChild()` and `createTextNode()`
+- Internationalization API (`Intl.NumberFormat`) for currency formatting
+- CSS Grid Layout (responsive layout design)
+- CSS Keyframe Animations (creating smooth animations)
+- CSS Vendor Prefixing / WebKit Compatibility (`-webkit-` properties for cross-browser support)
 - Font Awesome (icon integration)
 - DOMContentLoaded Event (executing JavaScript after the DOM has been fully loaded and parsed)
 - `setAttribute()` (creating and modifying HTML element attributes dynamically)

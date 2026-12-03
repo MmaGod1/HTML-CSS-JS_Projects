@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -20,10 +20,16 @@
         <p>Find delicious recipes from around the world</p>
       </header>
 
-      <p class="api-link">Data from <a href="https://www.themealdb.com/api.php">TheMealDB 🧑‍🍳</a></p>
+      <p class="api-link">
+        Data from <a href="https://www.themealdb.com/api.php">TheMealDB 🧑‍🍳</a>
+      </p>
 
       <div class="search-container">
-        <input type="text" id="search-input" placeholder="Search for meals or keywords" />
+        <input
+          type="text"
+          id="search-input"
+          placeholder="Search for meals or keywords"
+        />
         <button id="search-btn">Search</button>
       </div>
 
@@ -36,14 +42,13 @@
       <div id="meals" class="meals-container"></div>
 
       <div id="meal-details" class="hidden">
-        <button id="back-btn"><i class="fas fa-arrow-left"></i> Back to recipes</button>
+        <button id="back-btn">
+          <i class="fas fa-arrow-left"></i> Back to recipes
+        </button>
 
         <div class="meal-details-content"></div>
       </div>
     </div>
-
-    
-
 
     <script src="script.js"></script>
   </body>
