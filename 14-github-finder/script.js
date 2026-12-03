@@ -11,10 +11,13 @@ const joinedDate = document.getElementById("joined-date");
 const profileLink = document.getElementById("profile-link");
 const followers = document.getElementById("followers");
 const followong = document.getElementById("following");
+const company = document.getElementById("company")
 const errorContainer = document.getElementById("error-container");
+const reposContainer = document.getElementById("repos-container")
 const repos = document.getElementById("repos");
 const blogContainer = document.getElementById("blog-container");
 const blog = document.getElementById("blog");
+const twitterContainer = document.getElementById("twitter-container");
 const twitter = document.getElementById("twitter");
 
 const BASE_URL = "https://api.github.com/users/";
@@ -42,6 +45,7 @@ function displayProfile(user) {
   profileContainer.classList.remove("hidden");
   profileName.textContent = user.name || user.login;
   username.textContent = `@${user.login}`;
+  bio.textContent = user.bio || "No bio available";
   userLocation.textContent = user.location || "Not specified";
   joinedDate.textContent = formatDate(user.created_at);
 
@@ -51,24 +55,22 @@ function displayProfile(user) {
   followers.textContent = user.followers;
   followong.textContent = user.following;
   repos.textContent = user.public_repos;
-  company = user.company || "Not specified";
+  company.textContent = user.company || "Not specified";
 
   if (user.blog) {
     blog.textContent = user.blog;
-    blog.href = user.blog.startsWith("http")
-      ? user.blog
-      : `https://${user.blog}`;
+    blog.href = user.blog.startsWith("http") ? user.blog : `https://${user.blog}`;
   } else {
     blog.textContent = "No website";
     blog.href = "#";
   }
 
   if (user.twitter_username) {
-    twitterElement.textContent = `@${user.twitter_username}`;
-    twitterElement.href = `https://twitter.com/${user.twitter_username}`;
+    twitter.textContent = `@${user.twitter_username}`;
+    twitter.href = `https://twitter.com/${user.twitter_username}`;
   } else {
-    twitterElement.textContent = "No Twitter";
-    twitterElement.href = "#";
+    twitter.textContent = "No Twitter";
+    twitter.href = "#";
   }
 
   blogContainer.style.display = "flex";
@@ -121,13 +123,18 @@ function displayRepos(repos) {
   });
 }
 
-async function fetchRepos(repos_url) {
+async function fetchRepos(reposUrl) {
   reposContainer.innerHTML =
     '<div class="loading-repos">Loading repositories...</div>';
 
   try {
     const response = await fetch(`${reposUrl}?per_page=6`);
+    
+    if (!response.ok)
+      throw new Error("Failed to fetch repositories");
+
     const repos = await response.json();
+
     displayRepos(repos);
   } catch (error) {
     reposContainer.innerHTML = `<div class="no-repos">${error.message}</div>`;
@@ -135,25 +142,30 @@ async function fetchRepos(repos_url) {
 }
 
 async function fetchProfile() {
+  // Reset the UI
+  profileContainer.classList.add("hidden");
+  errorContainer.classList.add("hidden");
+
   const user = searchInput.value.trim();
 
-  if (!user) return alert("Please enter a username");
-
-  const response = await fetch(`${BASE_URL}${user}`);
-  const data = await response.json();
-
-  if (!data) {
-    showError();
-    return;
-  }
+  if (!user)
+    return alert("Please enter a username");
 
   try {
+    const response = await fetch(`${BASE_URL}${user}`);
+   
+    if (!response.ok) {
+      throw new Error("User not found");
+    }
+
+    const data = await response.json();
+
     console.log(data);
 
     displayProfile(data);
     fetchRepos(data.repos_url);
   } catch (error) {
-    console.error(error);
+    console.error(error.message); 
     showError();
   }
 }
